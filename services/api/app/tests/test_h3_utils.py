@@ -38,7 +38,7 @@ class TestLatLngConversion:
         h3_index = latlng_to_h3(lat, lon)
         result_lat, result_lon = h3_to_latlng(h3_index)
 
-        # At resolution 11, centroid should be within ~25m of original
+        # H3 cells at resolution 11 are ~29m across; 0.001° (~111m) is a loose bound
         assert abs(result_lat - lat) < 0.001
         assert abs(result_lon - lon) < 0.001
 
@@ -70,7 +70,7 @@ class TestKRing:
         """Test that very small radius returns just the center cell."""
         center = latlng_to_h3(45.4064, 11.8778)
         k_ring = get_k_ring(center, 0.01)  # 10m radius
-        # At resolution 11, edge length is ~25m, so 10m should give k=1
+        # k = ceil(10m / ~50m neighbour spacing) = 1
         assert len(k_ring) >= 1
         assert center in k_ring
 

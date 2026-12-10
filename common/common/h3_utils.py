@@ -6,9 +6,13 @@ import h3
 
 H3_RESOLUTION = 11
 
-# Approximate average diameter of an H3 cell at resolution 11 in meters.
-# Used to convert a radius in km to a k-ring depth.
-# Diameter is roughly 2x the edge length (~50m vs ~25m edge).
+# Approximate centre-to-centre spacing between neighbouring H3 cells at
+# resolution 11, in metres (~49-51 m around Padova). Used to convert a
+# radius in km to a k-ring depth. Not the cell diameter: the true
+# vertex-to-vertex diameter is ~57-60 m and the average edge length is
+# ~28.7 m.
+#
+# The constant keeps its historical _AVG_DIAMETER_M name.
 _AVG_DIAMETER_M = 50.0
 
 
@@ -54,8 +58,9 @@ def get_k_ring(
 ) -> set[str]:
     """Compute the H3 k-ring (all cells within k steps) covering a radius.
 
-    The k-ring depth is derived from the radius and the approximate edge
-    length of an H3 cell at the given resolution.
+    The k-ring depth is derived from the radius and the approximate
+    centre-to-centre spacing between neighbouring H3 cells (~50 m at
+    resolution 11).
 
     Args:
         h3_index: Center H3 index string
@@ -68,7 +73,7 @@ def get_k_ring(
     if resolution is None:
         resolution = H3_RESOLUTION
 
-    # Convert radius to k-ring depth using average cell diameter
+    # Convert radius to k-ring depth using average neighbour spacing
     radius_m = radius_km * 1000.0
     k = max(1, math.ceil(radius_m / _AVG_DIAMETER_M))
 

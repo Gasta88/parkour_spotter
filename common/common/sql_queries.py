@@ -4,7 +4,7 @@ This module contains parameterized SQL queries for extracting 8 categories
 of parkour-relevant features from OpenStreetMap data loaded via osm2pgsql.
 
 All queries use the h3-pg PostGIS extension for SQL-side H3 hexagon
-aggregation at resolution 11 (~25m edge length).
+aggregation at resolution 11 (~29m average edge length).
 
 Usage:
     from common.sql_queries import FEATURE_QUERIES, build_feature_query
