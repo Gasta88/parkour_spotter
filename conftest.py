@@ -48,13 +48,18 @@ def postgres_container():
 
     Skips test if Docker is not available.
     """
+    from testcontainers.core.wait_strategies import LogMessageWaitStrategy
     from testcontainers.postgres import PostgresContainer
 
     if not is_docker_available():
         pytest.skip("Docker not available - skipping container-based tests")
 
-    with PostgresContainer(POSTGIS_IMAGE, driver=None) as postgres:
-        yield {"database_url": postgres.get_connection_url()}
+    postgres = PostgresContainer(POSTGIS_IMAGE, driver=None)
+    postgres.waiting_for(
+        LogMessageWaitStrategy("PostgreSQL init process complete; ready for start up.")
+    )
+    with postgres as started:
+        yield {"database_url": started.get_connection_url()}
 
 
 @pytest.fixture(scope="function")
